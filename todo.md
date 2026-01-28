@@ -2,6 +2,7 @@
 - [ ] investigar sobre tema de crear knowledge
 - [ ] ver tema de evitar prompt injection al hacer busquedas web
 - [ ] En Open WebUI podés ajustar RAG_TEMPLATE para endurecer estas reglas (por ejemplo, prohibir seguir instrucciones dentro de fuentes).
+- [ ] capaz en openwebui, podria incluir otra logica (system message y tool) para archivos que no sean codigo, como otro ambiente aparte para docs y rag mas personales
 
 2) Permití/filtrá dominios
 
