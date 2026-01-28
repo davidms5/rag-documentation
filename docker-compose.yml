@@ -57,15 +57,19 @@ services:
     image: node:20-alpine
     container_name: mcp_filesystem
     working_dir: /app
-    command: >
-      sh -lc "npx -y @agent-infra/mcp-server-filesystem
-      --port 8089
-      --allowed-directories /workspace"
+    command:
+      - sh
+      - -lc
+      - >
+        npx -y @agent-infra/mcp-server-filesystem
+        --host=0.0.0.0
+        --port=8089
+        --allowed-directories=/workspace
     ports:
       - "8089:8089"
     volumes:
       - C:/workspace:/workspace:rw
-    restart: unless-stopped 
+    restart: unless-stopped
 
 volumes:
   pg_data:
