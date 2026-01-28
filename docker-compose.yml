@@ -18,6 +18,7 @@ services:
     depends_on:
       - db
       - searxng
+      - mcp_filesystem
     environment:
       # Estado de Open WebUI en Postgres
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
@@ -51,6 +52,22 @@ services:
     cap_drop:
       - ALL  
 
+# ver si hay version que no sea con node
+  mcp_filesystem:
+    image: node:20-alpine
+    container_name: mcp_filesystem
+    working_dir: /app
+    command: >
+      sh -lc "npx -y @agent-infra/mcp-server-filesystem
+      --port 8089
+      --allowed-directories /workspace"
+    ports:
+      - "8089:8089"
+    volumes:
+      - C:/workspace:/workspace:rw
+    restart: unless-stopped 
+
 volumes:
   pg_data:
   openwebui_data:
+  searxng_cache:
