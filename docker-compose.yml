@@ -1,0 +1,56 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: rag_pg
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+  openwebui:
+    image: ghcr.io/open-webui/open-webui:latest
+    container_name: openwebui
+    depends_on:
+      - db
+      - searxng
+    environment:
+      # Estado de Open WebUI en Postgres
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # Importante: mantener fija esta key
+      WEBUI_SECRET_KEY: ${WEB_UI_SECRET_KEY}
+
+      ENABLE_RAG_WEB_SEARCH: "True"
+      RAG_WEB_SEARCH_ENGINE: "searxng"
+      RAG_WEB_SEARCH_RESULT_COUNT: "3"
+      RAG_WEB_SEARCH_CONCURRENT_REQUESTS: "5"
+      SEARXNG_QUERY_URL: "http://searxng:8080/search?q=<query>"
+
+      # (Opcional) caching de RAG en system para acelerar follow-ups
+      RAG_SYSTEM_CONTEXT: "True"
+    volumes:
+      - openwebui_data:/app/backend/data
+    ports:
+      - "3000:8080"
+    restart: unless-stopped
+
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: searxng
+    ports:
+      - "8080:8080"
+    volumes:
+      # acá guardás tu settings.yml (y demás config)
+      - ./searxng:/etc/searxng:rw
+      - searxng_cache:/var/cache/searxng:rw
+    restart: unless-stopped
+    cap_drop:
+      - ALL  
+
+volumes:
+  pg_data:
+  openwebui_data:
